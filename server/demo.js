@@ -16,15 +16,15 @@ let timer = null;
 let n = 0;
 
 const EVENTS = [
-  ['twitch', 'redeem', 'LunaVoid', 'resgatou', 'Hidratar!', '500 pts', ''],
-  ['twitch', 'follow', 'NeoPixel', 'seguiu o canal', '', '', ''],
-  ['twitch', 'sub', 'GabiPlays', 'renovou (7 meses)', '', 'Tier 1', 'melhor live!'],
-  ['twitch', 'cheer', 'ze_do_pao', 'enviou', '', '100 bits', 'toma'],
-  ['twitch', 'raid', 'CanalAmigo', 'fez raid com 42 pessoas', '', '', ''],
-  ['kick', 'redeem', 'Bruxo_BR', 'resgatou', 'Escolher a música', '1000 pts', 'Linkin Park'],
-  ['kick', 'gift', 'tiaDoCafe', 'presenteou 5 subs', '', '', ''],
-  ['kick', 'kicks', 'KickDaMassa', 'enviou Rage', '', '50 Kicks', ''],
-  ['youtube', 'member', 'Ana Beatriz', 'virou membro', 'Nível 1', '', ''],
+  ['twitch', 'redeem', 'LunaVoid', 'resgatou', 'Hidratar!', '500 pts', '', 'redeem', null],
+  ['twitch', 'follow', 'NeoPixel', 'seguiu o canal', '', '', '', 'follow', null],
+  ['twitch', 'sub', 'GabiPlays', 'renovou (7 meses)', '', 'Tier 1', 'melhor live!', 'resub', 7],
+  ['twitch', 'cheer', 'ze_do_pao', 'enviou', '', '100 bits', 'toma', 'cheer', 100],
+  ['twitch', 'raid', 'CanalAmigo', 'fez raid com 42 pessoas', '', '', '', 'raid', 42],
+  ['kick', 'redeem', 'Bruxo_BR', 'resgatou', 'Escolher a música', '1000 pts', 'Linkin Park', 'redeem', null],
+  ['kick', 'gift', 'tiaDoCafe', 'presenteou 5 subs', '', '', '', 'gift', 5],
+  ['kick', 'kicks', 'KickDaMassa', 'enviou Rage', '', '50 Kicks', '', 'kicks', 50],
+  ['youtube', 'member', 'Ana Beatriz', 'virou membro', 'Nível 1', '', '', 'member', null],
 ];
 let vt = null;
 
@@ -45,8 +45,8 @@ function start(push, setViewers) {
       superchat: platform === 'youtube' && Math.random() < 0.06 ? 'R$ 10,00' : null,
     });
     if (Math.random() < 0.12) {
-      const [pl, ev, user, label, title, amount, detail] = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-      push({ id: 'demo-ev-' + Date.now() + '-' + n++, kind: 'event', platform: pl, ev, user, label, title, amount, detail, text: user + ' ' + label, badges: [], parts: [], ts: Date.now() });
+      const [pl, ev, user, label, title, amount, detail, act, cnt] = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+      push({ id: 'demo-ev-' + Date.now() + '-' + n++, kind: 'event', platform: pl, ev, act, n: cnt, user, label, title, amount, detail, text: user + ' ' + label, badges: [], parts: [], ts: Date.now() });
     }
     timer = setTimeout(tick, 500 + Math.random() * 2200);
   };

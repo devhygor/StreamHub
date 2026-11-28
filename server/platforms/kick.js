@@ -116,17 +116,17 @@ class Kick extends EventEmitter {
   event(type, d, id) {
     const out = (o) => this.emit('message', makeEvent('kick', { id, ...o }));
     const months = (n) => (n ? ` (${n} ${n > 1 ? 'meses' : 'mês'})` : '');
-    if (type === 'channel.followed') out({ ev: 'follow', user: d.follower?.username, label: 'seguiu o canal' });
-    else if (type === 'channel.subscription.new') out({ ev: 'sub', user: d.subscriber?.username, label: 'se inscreveu' + months(d.duration) });
-    else if (type === 'channel.subscription.renewal') out({ ev: 'sub', user: d.subscriber?.username, label: 'renovou' + months(d.duration) });
+    if (type === 'channel.followed') out({ ev: 'follow', user: d.follower?.username, act: 'follow', label: 'seguiu o canal' });
+    else if (type === 'channel.subscription.new') out({ ev: 'sub', act: 'sub', n: d.duration, user: d.subscriber?.username, label: 'se inscreveu' + months(d.duration) });
+    else if (type === 'channel.subscription.renewal') out({ ev: 'sub', act: 'resub', n: d.duration, user: d.subscriber?.username, label: 'renovou' + months(d.duration) });
     else if (type === 'channel.subscription.gifts') {
       const n = d.giftees?.length || 1;
-      out({ ev: 'gift', user: d.gifter?.username, label: `presenteou ${n} sub${n > 1 ? 's' : ''}` });
+      out({ ev: 'gift', act: 'gift', n, user: d.gifter?.username, label: `presenteou ${n} sub${n > 1 ? 's' : ''}` });
     } else if (type === 'channel.reward.redemption.updated') {
       if (d.status === 'rejected') return;
-      out({ ev: 'redeem', user: d.redeemer?.username, label: 'resgatou', title: d.reward?.title, amount: d.reward?.cost != null ? d.reward.cost + ' pts' : '', detail: d.user_input });
+      out({ ev: 'redeem', act: 'redeem', user: d.redeemer?.username, label: 'resgatou', title: d.reward?.title, amount: d.reward?.cost != null ? d.reward.cost + ' pts' : '', detail: d.user_input });
     } else if (type === 'kicks.gifted') {
-      out({ ev: 'kicks', user: d.sender?.username, label: 'enviou ' + (d.gift?.name || 'Kicks'), amount: d.gift?.amount != null ? d.gift.amount + ' Kicks' : '', detail: d.gift?.message });
+      out({ ev: 'kicks', act: 'kicks', n: d.gift?.amount, user: d.sender?.username, label: 'enviou ' + (d.gift?.name || 'Kicks'), amount: d.gift?.amount != null ? d.gift.amount + ' Kicks' : '', detail: d.gift?.message });
     }
   }
 

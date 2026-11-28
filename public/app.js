@@ -584,6 +584,8 @@
     const url = `${obsInfo.base}/overlay.html?${join(q.toString())}`.replace(/\?$/, '');
     $('#obs-overlay').value = url;
     $('#obs-dock').value = `${obsInfo.base}/${k ? '?' + k : ''}`;
+    $('#obs-feed').value = obsInfo.feed || '';
+    $('#copy-obs-feed').textContent = obsInfo.feed ? 'Copiar link' : 'Gerar link';
     // prévia usa o próprio cookie de login (sem a chave na URL)
     const frame = $('#obs-frame');
     const prev = `/overlay.html?${q}`;
@@ -592,6 +594,22 @@
 
   secret($('#obs-overlay'));
   secret($('#obs-dock'));
+  secret($('#obs-feed'));
+  async function newFeed() {
+    obsInfo.feed = (await api('/api/feed-token', {})).feed;
+    renderObs();
+    return obsInfo.feed;
+  }
+  $('#copy-obs-feed').onclick = async () => {
+    const url = obsInfo.feed || (await newFeed());
+    navigator.clipboard.writeText(url);
+    toast('Link copiado!', 'ok');
+  };
+  $('#new-obs-feed').onclick = async () => {
+    if (obsInfo.feed && !confirm('Gerar um link novo? O link antigo para de funcionar no Pitwall.')) return;
+    await newFeed();
+    toast('Link novo gerado. Cole no Pitwall.', 'ok');
+  };
   ['#obs-size', '#obs-fade'].forEach((s) => $(s).addEventListener('input', () => renderObs()));
   const copy = (id) => () => { navigator.clipboard.writeText($(id).value); toast('Link copiado!', 'ok'); };
   $('#copy-obs-overlay').onclick = copy('#obs-overlay');

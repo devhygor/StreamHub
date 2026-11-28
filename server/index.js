@@ -74,7 +74,20 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, path: '/ws', verifyClient: ({ req }) => authed(req) });
+// chave só de leitura do feed (/ws?token=...): para apps de fora (ex.: overlay de chat do Pitwall) sem a chave mestre
+function feedToken(req) {
+  const tok = new URL(req.url, 'http://x').searchParams.get('token') || '';
+  const want = cfg.data.feedToken || '';
+  return !!tok && !!want && same(sha(tok), sha(want));
+}
+const wss = new WebSocketServer({
+  server,
+  path: '/ws',
+  verifyClient: ({ req }) => {
+    req.feedOnly = !authed(req) && feedToken(req);
+    return authed(req) || req.feedOnly;
+  },
+});
 
 const history = [];
 const statuses = {};
@@ -105,14 +118,18 @@ for (const [name, p] of Object.entries(platforms)) {
   });
 }
 
-wss.on('connection', (ws) => {
-  ws.send(JSON.stringify({ type: 'init', payload: { history, statuses, viewers: viewers.state, state: cfg.publicView() } }));
+wss.on('connection', (ws, req) => {
+  ws.feedOnly = !!req.feedOnly;
+  ws.send(JSON.stringify({ type: 'init', payload: { history, statuses, viewers: viewers.state, state: viewOf(ws) } }));
 });
+
+// quem entra pela chave do feed só recebe os ajustes do chat (nada de contas, canais e presets)
+const viewOf = (ws) => (ws.feedOnly ? { settings: cfg.data.settings } : cfg.publicView());
 
 let viewers = { state: {}, refresh() {} };
 
 function pushState() {
-  broadcast('state', cfg.publicView());
+  for (const c of wss.clients) if (c.readyState === 1) c.send(JSON.stringify({ type: 'state', payload: viewOf(c) }));
 }
 
 app.use(auth.router((p) => {
@@ -122,7 +139,16 @@ app.use(auth.router((p) => {
   else platforms[p].disconnect();
 }));
 
-app.get('/api/obs', (req, res) => res.json({ base: cfg.publicUrl(), key: cfg.accessKey }));
+app.get('/api/obs', (req, res) => res.json({ base: cfg.publicUrl(), key: cfg.accessKey, feed: feedUrl() }));
+
+// link do feed para o Pitwall: wss://.../ws?token=... (gera a chave na primeira vez; "nova" invalida a anterior)
+const feedUrl = () => (cfg.data.feedToken ? `${cfg.publicUrl().replace(/^http/, 'ws')}/ws?token=${cfg.data.feedToken}` : '');
+app.post('/api/feed-token', (req, res) => {
+  cfg.data.feedToken = crypto.randomBytes(24).toString('base64url');
+  cfg.save();
+  for (const c of wss.clients) if (c.feedOnly) c.terminate(); // quem usava a chave antiga cai
+  res.json({ feed: feedUrl() });
+});
 
 app.get('/api/state', (req, res) => res.json({ ...cfg.publicView(), statuses }));
 

@@ -30,6 +30,7 @@ const DEFAULTS = {
     youtubeMinPollSeconds: 8,
   },
   presets: [],
+  feedToken: '', // chave só de leitura do feed (/ws?token=), gerada na aba OBS
 };
 
 function merge(base, extra) {

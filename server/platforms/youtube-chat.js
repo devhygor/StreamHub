@@ -97,6 +97,8 @@ function parseAction(a) {
       event: {
         id: mem.id,
         ev: 'member',
+        act: prim ? 'milestone' : 'member',
+        n: prim ? +(prim.match(/\d+/) || [])[0] || null : null,
         user: mem.authorName?.simpleText,
         label: prim ? `completou: ${prim}` : 'virou membro',
         title: prim ? '' : sub,
@@ -108,7 +110,7 @@ function parseAction(a) {
   if (gift) {
     const h = gift.header?.liveChatSponsorshipsHeaderRenderer;
     return {
-      event: { id: gift.id, ev: 'gift', user: h?.authorName?.simpleText, label: plain(h?.primaryText?.runs).replace(/^Sent /i, 'enviou ') || 'presenteou assinaturas' },
+      event: { id: gift.id, ev: 'gift', act: 'gift', n: +(plain(h?.primaryText?.runs).match(/\d+/) || [])[0] || null, user: h?.authorName?.simpleText, label: plain(h?.primaryText?.runs).replace(/^Sent /i, 'enviou ') || 'presenteou assinaturas' },
     };
   }
   return null;

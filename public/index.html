@@ -147,6 +147,18 @@
             <li>Pronto: o painel aparece na janela do OBS com chat, envio e troca de título/jogo.</li>
           </ol>
         </div>
+        <div class="card">
+          <h3>3 · Chat dentro do jogo (Pitwall)</h3>
+          <label class="f">Link do feed (só leitura)
+            <input type="text" id="obs-feed" readonly onclick="this.select()" placeholder="Clique em Gerar link">
+          </label>
+          <div class="row" style="margin-top:12px"><button class="btn primary" id="copy-obs-feed">Copiar link</button><button class="btn" id="new-obs-feed">Gerar link novo</button></div>
+          <ol class="steps">
+            <li>No Pitwall: <b>Overlays</b> → <b>Chat da live</b> → cole o link em <b>Link do StreamHub</b>.</li>
+            <li>Este link só lê o chat e os eventos: não troca título nem manda mensagem.</li>
+            <li>Vazou? Clique em <b>Gerar link novo</b>: o antigo para de funcionar na hora.</li>
+          </ol>
+        </div>
         <p class="note">Estes links contêm a sua chave de acesso. Não compartilhe nem mostre na live.</p>
       </div></div>
     </section>

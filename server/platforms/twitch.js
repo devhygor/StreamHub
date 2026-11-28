@@ -233,18 +233,18 @@ class Twitch extends EventEmitter {
   notification(type, e, mid) {
     const out = (o) => this.emit('message', makeEvent('twitch', { id: mid, ...o }));
     if (type === 'channel.channel_points_custom_reward_redemption.add') {
-      out({ ev: 'redeem', user: e.user_name, label: 'resgatou', title: e.reward.title, amount: e.reward.cost + ' pts', detail: e.user_input });
+      out({ ev: 'redeem', act: 'redeem', user: e.user_name, label: 'resgatou', title: e.reward.title, amount: e.reward.cost + ' pts', detail: e.user_input });
     } else if (type === 'channel.follow') out({ ev: 'follow', user: e.user_name, label: 'seguiu o canal' });
     else if (type === 'channel.subscribe') {
-      out({ ev: 'sub', user: e.user_name, label: e.is_gift ? 'ganhou um sub de presente' : 'se inscreveu', amount: tier(e.tier) });
+      out({ ev: 'sub', act: e.is_gift ? 'subgift' : 'sub', user: e.user_name, label: e.is_gift ? 'ganhou um sub de presente' : 'se inscreveu', amount: tier(e.tier) });
     } else if (type === 'channel.subscription.message') {
-      out({ ev: 'sub', user: e.user_name, label: `renovou (${e.cumulative_months} meses)`, amount: tier(e.tier), detail: e.message?.text });
+      out({ ev: 'sub', act: 'resub', n: e.cumulative_months, user: e.user_name, label: `renovou (${e.cumulative_months} meses)`, amount: tier(e.tier), detail: e.message?.text });
     } else if (type === 'channel.subscription.gift') {
-      out({ ev: 'gift', user: e.is_anonymous ? 'Anônimo' : e.user_name, label: `presenteou ${e.total} sub${e.total > 1 ? 's' : ''}`, amount: tier(e.tier) });
+      out({ ev: 'gift', act: 'gift', n: e.total, user: e.is_anonymous ? 'Anônimo' : e.user_name, label: `presenteou ${e.total} sub${e.total > 1 ? 's' : ''}`, amount: tier(e.tier) });
     } else if (type === 'channel.cheer') {
-      out({ ev: 'cheer', user: e.is_anonymous ? 'Anônimo' : e.user_name, label: 'enviou', amount: e.bits + ' bits', detail: e.message });
+      out({ ev: 'cheer', act: 'cheer', n: e.bits, user: e.is_anonymous ? 'Anônimo' : e.user_name, label: 'enviou', amount: e.bits + ' bits', detail: e.message });
     } else if (type === 'channel.raid') {
-      out({ ev: 'raid', user: e.from_broadcaster_user_name, label: `fez raid com ${e.viewers} pessoas` });
+      out({ ev: 'raid', act: 'raid', n: e.viewers, user: e.from_broadcaster_user_name, label: `fez raid com ${e.viewers} pessoas` });
     }
   }
 
