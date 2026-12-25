@@ -171,7 +171,7 @@ class Twitch extends EventEmitter {
     if (!this.authed || this.ws?.readyState !== 1) throw new Error('Twitch: faça login para enviar mensagens');
     this.ws.send(`PRIVMSG #${this.channel} :${text}`);
     return {
-      id: 'self-' + Date.now(), platform: 'twitch', user: cfg.data.tokens.twitch.name, color: '#9146ff', badges: [],
+      id: 'self-' + crypto.randomUUID(), platform: 'twitch', user: cfg.data.tokens.twitch.name, color: '#9146ff', badges: [],
       parts: this.parse(text), text, ts: Date.now(), self: true,
     };
   }

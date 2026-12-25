@@ -56,6 +56,33 @@ app.post('/logout', (req, res) => {
   res.json({ ok: true });
 });
 
+// ---- envio por outro programa (respostas de comandos do site da comunidade): só envia, com chave própria (STREAMHUB_BOT_KEY) ----
+const BOT_HASH = process.env.STREAMHUB_BOT_KEY ? sha(process.env.STREAMHUB_BOT_KEY) : null;
+const botSent = []; // no máximo 20 mensagens a cada 30 s
+app.post('/bot/send', (req, res, next) => {
+  if (!BOT_HASH) return res.sendStatus(404);
+  if (login.blocked(req.ip)) return res.sendStatus(429);
+  const k = (req.headers.authorization || '').replace(/^Bearer +/i, '');
+  if (!k || !same(sha(k), BOT_HASH)) { login.fail(req.ip); return res.sendStatus(401); }
+  next();
+}, express.json({ limit: '8kb' }), async (req, res) => {
+  // sem quebra de linha (no IRC ela viraria outro comando) e sem barra no começo
+  const text = String(req.body?.text || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().replace(/^[/.\s]+/, '').slice(0, 500);
+  const names = Array.isArray(req.body?.platforms) ? [...new Set(req.body.platforms)].filter((n) => Object.hasOwn(platforms, n)) : [];
+  if (!text || !names.length) return res.status(400).json({ error: 'Faltou o texto ou a plataforma.' });
+  const now = Date.now();
+  while (botSent.length && now - botSent[0] > 30e3) botSent.shift();
+  if (botSent.length + names.length > 20) return res.status(429).json({ error: 'Muitas mensagens seguidas.' });
+  names.forEach(() => botSent.push(now));
+  res.json(await fanout(names, async (p, n) => {
+    if (statuses[n].state === 'off') throw new Error(`${n}: desconectado`);
+    if (n === 'youtube' && text.length > 200) throw new Error('YouTube: no máximo 200 letras');
+    let t; const limite = new Promise((_, erro) => { t = setTimeout(erro, 8000, new Error(`${n}: demorou demais para responder`)); });
+    const m = await Promise.race([p.send(text), limite]).finally(() => clearTimeout(t));
+    if (m) pushMessage(m);
+  }));
+});
+
 app.use((req, res, next) => {
   if (authed(req)) return next();
   const k = req.query.key;
