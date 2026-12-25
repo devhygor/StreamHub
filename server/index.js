@@ -62,7 +62,7 @@ const botSent = []; // no máximo 20 mensagens a cada 30 s
 app.post('/bot/send', (req, res, next) => {
   if (!BOT_HASH) return res.sendStatus(404);
   if (login.blocked(req.ip)) return res.sendStatus(429);
-  const k = (req.headers.authorization || '').replace(/^Bearer /, '');
+  const k = (req.headers.authorization || '').replace(/^Bearer +/i, '');
   if (!k || !same(sha(k), BOT_HASH)) { login.fail(req.ip); return res.sendStatus(401); }
   next();
 }, express.json({ limit: '8kb' }), async (req, res) => {
@@ -74,7 +74,13 @@ app.post('/bot/send', (req, res, next) => {
   while (botSent.length && now - botSent[0] > 30e3) botSent.shift();
   if (botSent.length + names.length > 20) return res.status(429).json({ error: 'Muitas mensagens seguidas.' });
   names.forEach(() => botSent.push(now));
-  res.json(await fanout(names, async (p) => { const m = await p.send(text); if (m) pushMessage(m); }));
+  res.json(await fanout(names, async (p, n) => {
+    if (statuses[n].state === 'off') throw new Error(`${n}: desconectado`);
+    if (n === 'youtube' && text.length > 200) throw new Error('YouTube: no máximo 200 letras');
+    let t; const limite = new Promise((_, erro) => { t = setTimeout(erro, 8000, new Error(`${n}: demorou demais para responder`)); });
+    const m = await Promise.race([p.send(text), limite]).finally(() => clearTimeout(t));
+    if (m) pushMessage(m);
+  }));
 });
 
 app.use((req, res, next) => {
