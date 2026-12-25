@@ -12,6 +12,9 @@ Chat unificado (Twitch + Kick + YouTube) e troca de título/jogo em um clique, f
 
 Em **Contas**, siga o passo a passo de cada plataforma. Modo demonstração em **Ajustes** para ver o visual sem live.
 
+## Envio por outro programa
+Com `STREAMHUB_BOT_KEY` no `streamhub.env`, `POST /bot/send` (`Authorization: Bearer <chave>`, corpo `{"text":"...","platforms":["twitch"]}`) manda a mensagem no chat pela conta ligada em Contas. Essa chave só envia: não lê nem muda nada. Sem a variável, o endereço não existe.
+
 ## No OBS
 - **Dock do chat:** Docks → Docks de Navegador Personalizados → URL `https://stream.hygor.com.br/?key=SUA_CHAVE`.
 - **Chat na tela da live:** fonte *Navegador* → `https://stream.hygor.com.br/overlay.html?key=SUA_CHAVE` (fundo transparente).
