@@ -29,7 +29,11 @@ function cookieOf(req, name) {
   const m = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith(name + '='));
   return m ? m.slice(name.length + 1) : '';
 }
-const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+// compara em bytes: letra acentuada ocupa mais de um, e timingSafeEqual lança erro se os tamanhos diferem
+const same = (a, b) => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
 const PROTECTED = !!KEY_HASH || login.enabled;
 // entra com sessão (e-mail + senha) ou com o cookie da chave (usado pelo overlay do OBS)
 const authed = (req) =>

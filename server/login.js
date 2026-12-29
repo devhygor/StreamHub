@@ -37,8 +37,8 @@ function validSession(tok) {
   if (!tok) return false;
   const [body, sig] = tok.split('.');
   if (!body || !sig) return false;
-  const want = sign(body);
-  if (want.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return false;
+  const want = Buffer.from(sign(body)), got = Buffer.from(sig);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return false;
   return Number(body) > Date.now();
 }
 
